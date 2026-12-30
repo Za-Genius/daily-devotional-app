@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
+import { useState } from "react";
 import DevotionalForm from "../../components/DevotionalForm";
 import { ErrorState, LoadingState } from "../../components/states";
 import {
@@ -7,10 +8,23 @@ import {
   fetchAdminDevotionals,
 } from "../../lib/api";
 import type { DevotionalInput } from "../../lib/devotional-schema";
+import {
+  clearPreview,
+  previewValuesFor,
+  savePreview,
+} from "../../lib/preview";
+
+const ROUTE = "/admin/new";
 
 export default function NewDevotionalPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  // Text left over from the last preview of THIS form (sessionStorage) —
+  // restoring it means Preview → Back never loses typed work. Pure read.
+  const [snapshot] = useState(() =>
+    previewValuesFor(window.sessionStorage, ROUTE),
+  );
 
   // The server's today (Africa/Lagos) is the default date — never the
   // browser clock. Shares the cache with the dashboard.
@@ -22,6 +36,9 @@ export default function NewDevotionalPage() {
   const createMutation = useMutation({
     mutationFn: createDevotional,
     onSuccess: () => {
+      // The unsent snapshot has become a real row — drop it (the same
+      // "clear only after a successful save" rule as the bulk draft).
+      clearPreview(window.sessionStorage);
       queryClient.invalidateQueries({ queryKey: ["admin", "devotionals"] });
       navigate("/admin");
     },
@@ -40,7 +57,7 @@ export default function NewDevotionalPage() {
     );
   }
 
-  const initialValues: DevotionalInput = {
+  const initialValues: DevotionalInput = snapshot ?? {
     publish_date: listQuery.data.today,
     title: "",
     scripture_reference: "",
@@ -76,6 +93,10 @@ export default function NewDevotionalPage() {
             : null
         }
         onSubmit={(values) => createMutation.mutate(values)}
+        onPreview={(values) => {
+          savePreview(window.sessionStorage, { values, returnTo: ROUTE });
+          navigate("/admin/preview");
+        }}
       />
     </div>
   );

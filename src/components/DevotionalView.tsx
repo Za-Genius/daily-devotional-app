@@ -1,5 +1,9 @@
 import type { Devotional } from "../lib/api-types";
 
+/** A devotional's content — id excluded so unsaved previews can render
+ * through the very same markup the public pages use. */
+export type DevotionalContent = Omit<Devotional, "id">;
+
 /**
  * Renders one devotional as plain text with preserved line breaks
  * (AGENTS.md core rule 6 — no HTML rendering).
@@ -10,7 +14,7 @@ export default function DevotionalView({
   dateLabel,
   note,
 }: {
-  devotional: Devotional;
+  devotional: DevotionalContent;
   /** Short label: "Today", "Most recent devotional", "Devotional". */
   eyebrow: string;
   /** Fully formatted date shown next to the eyebrow. */

@@ -20,6 +20,7 @@ import {
   type DevotionalInput,
 } from "../../lib/devotional-schema";
 import { formatDate, nextDate } from "../../lib/format";
+import { clearPreview, savePreview } from "../../lib/preview";
 
 type Card = {
   id: string;
@@ -80,6 +81,7 @@ function EntryCard({
   canRemove,
   onRemove,
   onEdit,
+  onPreview,
 }: {
   card: Card;
   index: number;
@@ -92,6 +94,7 @@ function EntryCard({
     field: K,
     value: DevotionalInput[K],
   ) => void;
+  onPreview: (id: string) => void;
 }) {
   const change = <K extends keyof DevotionalInput>(
     field: K,
@@ -129,17 +132,27 @@ function EntryCard({
             <p className="text-sm text-stone-500">{datePreview}</p>
           ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => onRemove(card.id)}
-          disabled={!canRemove}
-          title={
-            canRemove ? "Remove this entry" : "At least one entry is required"
-          }
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Remove
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={() => onPreview(card.id)}
+            title="See this entry as readers will"
+            className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100"
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            onClick={() => onRemove(card.id)}
+            disabled={!canRemove}
+            title={
+              canRemove ? "Remove this entry" : "At least one entry is required"
+            }
+            className="rounded-xl border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Remove
+          </button>
+        </div>
       </div>
 
       <DevotionalFields
@@ -268,11 +281,24 @@ export default function BulkEntryPage() {
     setCards((current) => current.filter((card) => card.id !== id));
   }
 
+  // Snapshot this card for the preview page. Returning lands back here,
+  // where the localStorage draft restores every card exactly as left.
+  function previewCard(id: string) {
+    const card = cards.find((entry) => entry.id === id);
+    if (card === undefined) return;
+    savePreview(window.sessionStorage, {
+      values: card.values,
+      returnTo: "/admin/bulk",
+    });
+    navigate("/admin/preview");
+  }
+
   const saveMutation = useMutation({
     mutationFn: createDevotionalsBulk,
     onSuccess: () => {
       savedRef.current = true;
       clearDraft(window.localStorage);
+      clearPreview(window.sessionStorage);
       queryClient.invalidateQueries({ queryKey: ["admin", "devotionals"] });
       navigate("/admin");
     },
@@ -447,6 +473,7 @@ export default function BulkEntryPage() {
             canRemove={cards.length > 1}
             onRemove={removeCard}
             onEdit={updateCard}
+            onPreview={previewCard}
           />
         ))}
 

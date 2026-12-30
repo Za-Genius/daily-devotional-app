@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import DevotionalForm from "../../components/DevotionalForm";
 import {
@@ -13,13 +14,25 @@ import {
 } from "../../lib/api";
 import type { DevotionalInput } from "../../lib/devotional-schema";
 import { formatDate } from "../../lib/format";
+import {
+  clearPreview,
+  previewValuesFor,
+  savePreview,
+} from "../../lib/preview";
 
 export default function EditDevotionalPage() {
   const { id } = useParams<{ id: string }>();
   const valid = id !== undefined && /^\d+$/.test(id) && Number(id) > 0;
+  const route = valid ? `/admin/edit/${id}` : null;
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  // Unsent text left over from this record's own preview — preferred over
+  // the stored row so Preview → Back never loses edits. Pure read.
+  const [snapshot] = useState(() =>
+    route === null ? null : previewValuesFor(window.sessionStorage, route),
+  );
 
   const detailQuery = useQuery({
     queryKey: ["admin", "devotional", id],
@@ -31,6 +44,9 @@ export default function EditDevotionalPage() {
     mutationFn: (values: DevotionalInput) =>
       updateDevotional(Number(id), values),
     onSuccess: () => {
+      // The unsent snapshot is now stored — drop it (same rule as the
+      // bulk form's draft: clear only after a successful save).
+      clearPreview(window.sessionStorage);
       queryClient.invalidateQueries({ queryKey: ["admin", "devotionals"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "devotional", id] });
       navigate("/admin");
@@ -86,7 +102,7 @@ export default function EditDevotionalPage() {
 
   const { devotional } = detailQuery.data;
 
-  const initialValues: DevotionalInput = {
+  const initialValues: DevotionalInput = snapshot ?? {
     publish_date: devotional.publish_date,
     title: devotional.title,
     scripture_reference: devotional.scripture_reference,
@@ -122,6 +138,11 @@ export default function EditDevotionalPage() {
             : null
         }
         onSubmit={(values) => updateMutation.mutate(values)}
+        onPreview={(values) => {
+          if (route === null) return;
+          savePreview(window.sessionStorage, { values, returnTo: route });
+          navigate("/admin/preview");
+        }}
       />
     </div>
   );

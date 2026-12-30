@@ -18,6 +18,7 @@ export default function DevotionalForm({
   errorMessage,
   errorMessageFields,
   onSubmit,
+  onPreview,
 }: {
   initialValues: DevotionalInput;
   submitLabel: string;
@@ -27,6 +28,12 @@ export default function DevotionalForm({
   /** Per-field messages the server returned with a 400. */
   errorMessageFields?: Record<string, string> | null;
   onSubmit: (values: DevotionalInput) => void;
+  /**
+   * When provided, shows a Preview button that hands the CURRENT form
+   * state (even partial) to the preview page — no validation first, so a
+   * half-typed entry can be inspected too.
+   */
+  onPreview?: (values: DevotionalInput) => void;
 }) {
   const [values, setValues] = useState<DevotionalInput>(initialValues);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
@@ -74,6 +81,15 @@ export default function DevotionalForm({
       ) : null}
 
       <div className="flex items-center justify-end gap-3 pt-2">
+        {onPreview ? (
+          <button
+            type="button"
+            onClick={() => onPreview(values)}
+            className="rounded-xl border border-stone-300 bg-white px-5 py-2.5 font-medium text-stone-700 transition hover:bg-stone-100"
+          >
+            Preview
+          </button>
+        ) : null}
         <button
           type="submit"
           disabled={submitting}
