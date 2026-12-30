@@ -1,6 +1,7 @@
 import path from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
+import { TEST_ADMIN_PASSWORD } from "./test/test-password.ts";
 
 export default defineConfig({
   plugins: [
@@ -14,7 +15,12 @@ export default defineConfig({
       return {
         config: true,
         miniflare: {
-          bindings: { TEST_MIGRATIONS: migrations },
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Deterministic admin password for tests, independent of
+            // .dev.vars (which is gitignored).
+            ADMIN_PASSWORD: TEST_ADMIN_PASSWORD,
+          },
         },
       };
     }),

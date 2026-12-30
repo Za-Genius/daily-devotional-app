@@ -15,8 +15,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string): Promise<T> {
-  const response = await fetch(path);
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
@@ -61,4 +61,23 @@ export function retryTransient(failureCount: number, error: unknown): boolean {
     return false;
   }
   return failureCount < 2;
+}
+
+/** GET /api/admin/me — 401 unless a valid session cookie is presented. */
+export function fetchAdminMe(): Promise<{ authenticated: boolean }> {
+  return request<{ authenticated: boolean }>("/api/admin/me");
+}
+
+/** POST /api/admin/login — sets the session cookie on success. */
+export function adminLogin(password: string): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+}
+
+/** POST /api/admin/logout — deletes the session and clears the cookie. */
+export function adminLogout(): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>("/api/admin/logout", { method: "POST" });
 }

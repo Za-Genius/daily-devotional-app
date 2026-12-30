@@ -20,7 +20,15 @@ export default defineConfig({
     entrypoint,
     env: {
       DB: bindings.d1({ name: D1_DATABASE_NAME, id: D1_DATABASE_ID }),
-      APP_TIMEZONE: bindings.text("Africa/Lagos")
+      APP_TIMEZONE: bindings.text("Africa/Lagos"),
+      // Single-admin password; value lives outside the config (.dev.vars
+      // locally, `wrangler secret put` in production — AGENTS.md).
+      ADMIN_PASSWORD: bindings.secret(),
+      // Login attempts: 5 per 60 seconds, keyed by client IP (AGENTS.md).
+      LOGIN_RATE_LIMITER: bindings.rateLimit({
+        namespace: "1001",
+        simple: { limit: 5, period: 60 },
+      }),
     }
   }
 } satisfies CloudflareConfig);

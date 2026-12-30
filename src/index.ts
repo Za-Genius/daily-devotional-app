@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { devotionalsApi } from "./api/devotionals";
+import { adminApi } from "./api/admin";
 
 type AppEnv = {
   Bindings: Env;
@@ -35,6 +36,8 @@ app.get("/api/health", async (c) => {
 });
 
 app.route("/api/devotionals", devotionalsApi);
+
+app.route("/api/admin", adminApi);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

@@ -53,12 +53,29 @@ export async function seedDevotionals(
 }
 
 /** Fetch a path through the real Worker and return status, raw text and JSON. */
-export async function get(path: string) {
-  const response = await exports.default.fetch(`http://example.com${path}`);
+export async function get(path: string, init?: RequestInit) {
+  const response = await exports.default.fetch(
+    `http://example.com${path}`,
+    init,
+  );
   const text = await response.text();
   return {
     status: response.status,
     text,
     body: JSON.parse(text) as Record<string, any>,
+    headers: response.headers,
   };
+}
+
+/** POST JSON through the real Worker; returns the same shape as get(). */
+export async function post(
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+) {
+  return get(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 }
