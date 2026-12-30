@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { devotionalsApi } from "./api/devotionals";
 
 type AppEnv = {
   Bindings: Env;
@@ -6,8 +7,6 @@ type AppEnv = {
 
 const app = new Hono<AppEnv>();
 
-// Phase 1 health check: confirms the D1 binding responds and that the
-// first migration was applied locally.
 app.get("/api/health", async (c) => {
   try {
     const ping = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
@@ -34,6 +33,8 @@ app.get("/api/health", async (c) => {
     );
   }
 });
+
+app.route("/api/devotionals", devotionalsApi);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

@@ -2,8 +2,7 @@ import type { CloudflareConfig } from "cf/config";
 import { bindings, defineConfig } from "cf/config";
 
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
-
-const databaseId = "c291d30d-a51e-466c-a05e-d31ff32f0969";
+import { D1_DATABASE_ID, D1_DATABASE_NAME } from "./src/config/database.ts";
 
 export default defineConfig({
   worker: {
@@ -20,7 +19,7 @@ export default defineConfig({
     },
     entrypoint,
     env: {
-      DB: bindings.d1({ name: "devotional-db", id: databaseId }),
+      DB: bindings.d1({ name: D1_DATABASE_NAME, id: D1_DATABASE_ID }),
       APP_TIMEZONE: bindings.text("Africa/Lagos")
     }
   }
