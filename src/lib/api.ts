@@ -1,0 +1,64 @@
+import type {
+  DevotionalResponse,
+  ListResponse,
+  TodayResponse,
+} from "./api-types";
+
+/** An API failure that keeps the HTTP status so pages can special-case 404. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      typeof body === "object" &&
+      body !== null &&
+      "error" in body &&
+      typeof (body as { error: unknown }).error === "string"
+        ? (body as { error: string }).error
+        : `Request failed (${response.status})`;
+    throw new ApiError(message, response.status);
+  }
+
+  return body as T;
+}
+
+export function fetchToday(): Promise<TodayResponse> {
+  return request<TodayResponse>("/api/devotionals/today");
+}
+
+export function fetchDevotional(date: string): Promise<DevotionalResponse> {
+  return request<DevotionalResponse>(`/api/devotionals/${date}`);
+}
+
+export function fetchArchive(page: number): Promise<ListResponse> {
+  return request<ListResponse>(`/api/devotionals?page=${page}`);
+}
+
+/** Nearest older/newer published dates around a date (prev/next links). */
+export function fetchAround(date: string): Promise<ListResponse> {
+  return request<ListResponse>(
+    `/api/devotionals?around=${encodeURIComponent(date)}`,
+  );
+}
+
+/**
+ * QueryClient retry policy: never retry client errors (404 etc. are final),
+ * retry transient failures up to twice.
+ */
+export function retryTransient(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status < 500) {
+    return false;
+  }
+  return failureCount < 2;
+}

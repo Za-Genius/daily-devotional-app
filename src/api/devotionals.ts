@@ -1,4 +1,4 @@
-import { count, desc, eq, lt, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, lt, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -91,7 +91,9 @@ devotionalsApi.get("/:date", async (c) => {
   return c.json({ devotional: found });
 });
 
-// GET /api/devotionals?page= — past-and-today entries only, newest first.
+// GET /api/devotionals?page=&around= — past-and-today entries only, newest
+// first. With around=DATE it also reports the nearest older/newer published
+// dates (never in the future) for prev/next navigation.
 devotionalsApi.get("/", async (c) => {
   const parsedPage = pageQuery.safeParse(c.req.query("page") ?? "1");
   if (!parsedPage.success) {
@@ -100,6 +102,20 @@ devotionalsApi.get("/", async (c) => {
   const page = parsedPage.data;
 
   const today = appToday(new Date(), c.env.APP_TIMEZONE);
+
+  const aroundRaw = c.req.query("around");
+  let around: string | undefined;
+  if (aroundRaw !== undefined) {
+    const parsedAround = dateParam.safeParse(aroundRaw);
+    if (!parsedAround.success) {
+      return c.json({ error: "around must be a YYYY-MM-DD string" }, 400);
+    }
+    if (parsedAround.data > today) {
+      return c.json({ error: "Not found" }, 404);
+    }
+    around = parsedAround.data;
+  }
+
   const published = lte(devotionals.publishDate, today);
   const db = drizzle(c.env.DB);
 
@@ -118,11 +134,35 @@ devotionalsApi.get("/", async (c) => {
 
   const total = totalRow.value;
 
+  let prev_date: string | null = null;
+  let next_date: string | null = null;
+
+  if (around !== undefined) {
+    // Both queries are capped at publish_date <= today, so a neighbour can
+    // never be a future devotional (core rule 4), whatever the around date.
+    const [prev] = await db
+      .select({ date: devotionals.publishDate })
+      .from(devotionals)
+      .where(and(lt(devotionals.publishDate, around), published))
+      .orderBy(desc(devotionals.publishDate))
+      .limit(1);
+    const [next] = await db
+      .select({ date: devotionals.publishDate })
+      .from(devotionals)
+      .where(and(gt(devotionals.publishDate, around), published))
+      .orderBy(asc(devotionals.publishDate))
+      .limit(1);
+
+    prev_date = prev?.date ?? null;
+    next_date = next?.date ?? null;
+  }
+
   return c.json({
     page,
     page_size: PAGE_SIZE,
     total,
     total_pages: Math.ceil(total / PAGE_SIZE),
     items,
+    ...(around !== undefined && { around, prev_date, next_date }),
   });
 });
