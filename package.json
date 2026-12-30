@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:seed": "node scripts/seed-local.ts",
     "preview": "vite preview",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy",
+    "prepare": "cf workers types"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.109.0",

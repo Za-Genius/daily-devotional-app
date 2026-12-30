@@ -134,6 +134,34 @@ describe("POST /api/admin/devotionals", () => {
     );
     expect(body.fields.body).toBe("Body is required");
   });
+
+  it("400s on an impossible calendar date (regex shape but no such day)", async () => {
+    // 2026-02-31 matches YYYY-MM-DD but does not exist: storing it would
+    // make formatDate() render "March 3, 2026" on the public pages.
+    const { status, body } = await post(
+      "/api/admin/devotionals",
+      {
+        publish_date: "2026-02-31",
+        title: "February 31st",
+        scripture_reference: "John 1:1",
+        body: "A body.",
+      },
+      authed(),
+    );
+
+    expect(status).toBe(400);
+    expect(body.fields.publish_date).toBe(
+      "Date must be a real calendar date",
+    );
+
+    // Nothing was stored for that date.
+    const list = await get("/api/admin/devotionals", { headers: authed() });
+    expect(
+      list.body.items.filter(
+        (item: any) => item.publish_date === "2026-02-31",
+      ),
+    ).toHaveLength(0);
+  });
 });
 
 describe("GET/PUT/DELETE /api/admin/devotionals/:id", () => {
