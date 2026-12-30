@@ -41,3 +41,24 @@ export type ListResponse = {
   prev_date?: string | null;
   next_date?: string | null;
 };
+
+/* ---- Admin API ---- */
+
+/** Server-computed from the date in APP_TIMEZONE — never the visitor's. */
+export type AdminStatus = "published" | "today" | "scheduled";
+
+export type AdminListEntry = {
+  id: number;
+  publish_date: string;
+  title: string;
+  scripture_reference: string;
+  status: AdminStatus;
+};
+
+export type AdminListResponse = {
+  /** The server's current date — use it for form defaults. */
+  today: string;
+  items: AdminListEntry[];
+};
+
+export type AdminDevotionalResponse = { devotional: Devotional };

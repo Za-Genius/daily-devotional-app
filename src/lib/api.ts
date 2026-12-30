@@ -1,8 +1,11 @@
 import type {
+  AdminDevotionalResponse,
+  AdminListResponse,
   DevotionalResponse,
   ListResponse,
   TodayResponse,
 } from "./api-types";
+import type { DevotionalInput } from "./devotional-schema";
 
 /** An API failure that keeps the HTTP status so pages can special-case 404. */
 export class ApiError extends Error {
@@ -80,4 +83,53 @@ export function adminLogin(password: string): Promise<{ ok: boolean }> {
 /** POST /api/admin/logout — deletes the session and clears the cookie. */
 export function adminLogout(): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>("/api/admin/logout", { method: "POST" });
+}
+
+function jsonInit(method: string, body?: unknown): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  };
+}
+
+/** GET /api/admin/devotionals — every row incl. future, with status. */
+export function fetchAdminDevotionals(): Promise<AdminListResponse> {
+  return request<AdminListResponse>("/api/admin/devotionals");
+}
+
+/** GET /api/admin/devotionals/:id — full row for the edit form. */
+export function fetchAdminDevotional(
+  id: number,
+): Promise<AdminDevotionalResponse> {
+  return request<AdminDevotionalResponse>(`/api/admin/devotionals/${id}`);
+}
+
+/** POST /api/admin/devotionals — 409 (with the clashing date) on a dupe. */
+export function createDevotional(
+  values: DevotionalInput,
+): Promise<AdminDevotionalResponse> {
+  return request<AdminDevotionalResponse>(
+    "/api/admin/devotionals",
+    jsonInit("POST", values),
+  );
+}
+
+/** PUT /api/admin/devotionals/:id — 409 if the new date belongs to another. */
+export function updateDevotional(
+  id: number,
+  values: DevotionalInput,
+): Promise<AdminDevotionalResponse> {
+  return request<AdminDevotionalResponse>(
+    `/api/admin/devotionals/${id}`,
+    jsonInit("PUT", values),
+  );
+}
+
+/** DELETE /api/admin/devotionals/:id */
+export function deleteDevotional(id: number): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>(
+    `/api/admin/devotionals/${id}`,
+    { method: "DELETE" },
+  );
 }

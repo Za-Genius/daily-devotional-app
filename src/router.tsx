@@ -6,7 +6,9 @@ import DevotionalPage from './pages/DevotionalPage'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import AdminPage from './pages/admin/AdminPage'
+import EditDevotionalPage from './pages/admin/EditDevotionalPage'
 import LoginPage from './pages/admin/LoginPage'
+import NewDevotionalPage from './pages/admin/NewDevotionalPage'
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +23,9 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { index: true, element: <AdminPage /> },
-          // Phase 5 adds /admin/new, /admin/bulk and /admin/edit/:id here.
+          { path: 'new', element: <NewDevotionalPage /> },
+          { path: 'edit/:id', element: <EditDevotionalPage /> },
+          // Phase 6 adds /admin/bulk here.
         ],
       },
       { path: '*', element: <NotFound /> },

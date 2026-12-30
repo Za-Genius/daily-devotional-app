@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { devotionalsApi } from "./api/devotionals";
 import { adminApi } from "./api/admin";
+import { adminDevotionalsApi } from "./api/admin-devotionals";
 
 type AppEnv = {
   Bindings: Env;
@@ -37,7 +38,10 @@ app.get("/api/health", async (c) => {
 
 app.route("/api/devotionals", devotionalsApi);
 
+// Order matters: adminApi carries the auth middleware, so it must be
+// registered before the CRUD routes it protects.
 app.route("/api/admin", adminApi);
+app.route("/api/admin/devotionals", adminDevotionalsApi);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 
