@@ -1,6 +1,7 @@
 import type {
   AdminDevotionalResponse,
   AdminListResponse,
+  BulkCreateResponse,
   DevotionalResponse,
   ListResponse,
   TodayResponse,
@@ -10,11 +11,14 @@ import type { DevotionalInput } from "./devotional-schema";
 /** An API failure that keeps the HTTP status so pages can special-case 404. */
 export class ApiError extends Error {
   readonly status: number;
+  /** The parsed JSON body — bulk errors name the failing entry in it. */
+  readonly body: unknown;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, body: unknown = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -30,7 +34,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       typeof (body as { error: unknown }).error === "string"
         ? (body as { error: string }).error
         : `Request failed (${response.status})`;
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, body);
   }
 
   return body as T;
@@ -131,5 +135,19 @@ export function deleteDevotional(id: number): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>(
     `/api/admin/devotionals/${id}`,
     { method: "DELETE" },
+  );
+}
+
+/**
+ * POST /api/admin/devotionals/bulk — all-or-nothing. On failure the server
+ * names the offending entry: 400 carries `entries: [{index, fields}]`,
+ * 409 carries `date` and `index` (both reachable via ApiError.body).
+ */
+export function createDevotionalsBulk(
+  entries: DevotionalInput[],
+): Promise<BulkCreateResponse> {
+  return request<BulkCreateResponse>(
+    "/api/admin/devotionals/bulk",
+    jsonInit("POST", { entries }),
   );
 }

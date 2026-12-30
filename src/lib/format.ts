@@ -27,3 +27,14 @@ export function formatShortDate(date: string): string {
     day: "numeric",
   }).format(new Date(year, month - 1, day));
 }
+
+/**
+ * The calendar day after a YYYY-MM-DD date, computed in UTC so the date
+ * can never skip or repeat across timezones (used for the bulk form's
+ * "add another" chain).
+ */
+export function nextDate(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}

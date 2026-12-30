@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { z } from "zod";
 import { devotionals } from "../db/schema";
@@ -163,6 +163,111 @@ adminDevotionalsApi.post("/", async (c) => {
 
   return c.json(
     { devotional: publicShape(inserted) },
+    201,
+  );
+});
+
+// POST /api/admin/devotionals/bulk — all-or-nothing batch (AGENTS.md):
+// every entry is validated and clash-checked first, then every insert goes
+// through db.batch(), which D1 runs in one SQLite transaction — if any
+// statement fails, none of the changes take effect.
+const bulkSchema = z.object({
+  entries: z
+    .array(devotionalSchema)
+    .min(1, "At least one entry is required")
+    .max(31, "A bulk entry can hold at most 31 devotionals"),
+});
+
+adminDevotionalsApi.post("/bulk", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = bulkSchema.safeParse(body);
+  if (!parsed.success) {
+    // Distinguish "the envelope is wrong" from "entry N is wrong", so the
+    // form can highlight exactly which card failed and why.
+    const entryIssues = parsed.error.issues.filter(
+      (issue) => issue.path[0] === "entries" && issue.path.length > 1,
+    );
+    if (entryIssues.length > 0) {
+      const byIndex = new Map<number, Record<string, string>>();
+      for (const issue of entryIssues) {
+        const index = Number(issue.path[1]);
+        const fields = byIndex.get(index) ?? {};
+        fields[String(issue.path[2] ?? "entries")] = issue.message;
+        byIndex.set(index, fields);
+      }
+      return c.json(
+        {
+          error: "Validation failed",
+          entries: [...byIndex.entries()].map(([index, fields]) => ({
+            index,
+            fields,
+          })),
+        },
+        400,
+      );
+    }
+    return c.json({ error: parsed.error.issues[0]?.message ?? "Invalid body" }, 400);
+  }
+
+  const entries = parsed.data.entries;
+
+  // Duplicate dates inside the batch: 409 naming the date and the second
+  // occurrence — nothing has been written yet.
+  const seen = new Map<string, number>();
+  for (let index = 0; index < entries.length; index += 1) {
+    const date = entries[index].publish_date;
+    const firstIndex = seen.get(date);
+    if (firstIndex !== undefined) {
+      return c.json(
+        {
+          error: `Duplicate date ${date} in this batch (entries ${firstIndex + 1} and ${index + 1})`,
+          date,
+          index,
+        },
+        409,
+      );
+    }
+    seen.set(date, index);
+  }
+
+  const db = drizzle(c.env.DB);
+
+  // Duplicate dates against the database: 409 naming the date and the
+  // entry that carries it — still nothing written.
+  const existing = await db
+    .select({ publishDate: devotionals.publishDate })
+    .from(devotionals)
+    .where(inArray(devotionals.publishDate, [...seen.keys()]));
+  if (existing.length > 0) {
+    const date = existing[0].publishDate;
+    return c.json(
+      {
+        error: `A devotional already exists for ${date}`,
+        date,
+        index: seen.get(date),
+      },
+      409,
+    );
+  }
+
+  // One transaction: either every entry is saved or none is. D1 runs the
+  // whole batch in a single SQLite transaction (Cloudflare docs), and zod's
+  // min(1) guarantees at least one statement — the destructure gives
+  // TypeScript the non-empty tuple db.batch() requires.
+  const statements = entries.map((values) =>
+    db
+      .insert(devotionals)
+      .values(toRow(values))
+      .returning({ id: devotionals.id }),
+  );
+  const [firstStatement, ...restStatements] = statements;
+  const inserted = await db.batch([firstStatement, ...restStatements]);
+
+  return c.json(
+    {
+      created: entries.length,
+      ids: inserted.flatMap((rows) => rows.map((row) => row.id)),
+    },
     201,
   );
 });

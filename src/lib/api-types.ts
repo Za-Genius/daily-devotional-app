@@ -62,3 +62,14 @@ export type AdminListResponse = {
 };
 
 export type AdminDevotionalResponse = { devotional: Devotional };
+
+/** One bad entry inside a bulk submission: which card, which fields. */
+export type BulkEntryError = {
+  index: number;
+  fields: Record<string, string>;
+};
+
+export type BulkCreateResponse = {
+  created: number;
+  ids: number[];
+};
