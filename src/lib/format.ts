@@ -38,3 +38,16 @@ export function nextDate(date: string): string {
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * The two-digit month (01–12) of a YYYY-MM-DD string, read straight from
+ * the string with slice(5, 7) — never new Date(), so neither the
+ * visitor's timezone nor an impossible date like 2027-02-31 (which Date
+ * would silently normalize to March) can change the result. Returns null
+ * when the string is not a usable date, so callers can render nothing.
+ */
+export function monthNumber(publishDate: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(publishDate)) return null;
+  const month = publishDate.slice(5, 7);
+  return /^(0[1-9]|1[0-2])$/.test(month) ? month : null;
+}

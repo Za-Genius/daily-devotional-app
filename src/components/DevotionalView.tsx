@@ -1,5 +1,6 @@
 import type { Devotional } from "../lib/api-types";
 import { confessionsFor } from "../lib/confessions";
+import MonthWatermark from "./MonthWatermark";
 
 /** A devotional's content — id excluded so unsaved previews can render
  * through the very same markup the public pages use. */
@@ -28,7 +29,11 @@ export default function DevotionalView({
   const confessions = confessionsFor(devotional.publish_date);
 
   return (
-    <article>
+    // The devotional card: white like the printed page. `isolate` +
+    // `overflow-hidden` make it the clipping, stacking context the month
+    // watermark needs (see MonthWatermark).
+    <article className="relative isolate overflow-hidden rounded-2xl border border-stone-200 bg-white p-6 md:p-8">
+      <MonthWatermark publishDate={devotional.publish_date} />
       <p className="text-sm font-medium uppercase tracking-wider text-stone-500">
         {eyebrow}
         <span aria-hidden="true"> · </span>
@@ -61,7 +66,9 @@ export default function DevotionalView({
       </div>
 
       {devotional.reflection ? (
-        <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+        // Transparent background: the month watermark must show through
+        // (it sits behind every section, ring and divider included).
+        <section className="mt-8 rounded-2xl p-5 ring-1 ring-stone-200">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
             Reflect
           </h2>
@@ -72,7 +79,7 @@ export default function DevotionalView({
       ) : null}
 
       {devotional.prayer ? (
-        <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+        <section className="mt-8 rounded-2xl p-5 ring-1 ring-stone-200">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
             Pray
           </h2>
@@ -83,7 +90,7 @@ export default function DevotionalView({
       ) : null}
 
       {confessions.length > 0 ? (
-        <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+        <section className="mt-8 rounded-2xl p-5 ring-1 ring-stone-200">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
             Confess
           </h2>

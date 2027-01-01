@@ -122,26 +122,26 @@ export default function PreviewPage() {
         </p>
       ) : null}
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 md:p-8">
-        <DevotionalView
-          devotional={{
-            publish_date: content.publish_date,
-            title: content.title,
-            scripture_reference: content.scripture_reference,
-            scripture_text: content.scripture_text || null,
-            body: content.body,
-            reflection: content.reflection || null,
-            prayer: content.prayer || null,
-          }}
-          eyebrow="Preview"
-          dateLabel={dateLabel}
-          note={
-            scheduleNote === null
-              ? "Not saved yet — go back and choose Save to publish this."
-              : `Not saved yet — once saved, ${scheduleNote}.`
-          }
-        />
-      </div>
+      {/* DevotionalView renders the card itself, so preview and the
+          public pages show byte-for-byte the same markup. */}
+      <DevotionalView
+        devotional={{
+          publish_date: content.publish_date,
+          title: content.title,
+          scripture_reference: content.scripture_reference,
+          scripture_text: content.scripture_text || null,
+          body: content.body,
+          reflection: content.reflection || null,
+          prayer: content.prayer || null,
+        }}
+        eyebrow="Preview"
+        dateLabel={dateLabel}
+        note={
+          scheduleNote === null
+            ? "Not saved yet — go back and choose Save to publish this."
+            : `Not saved yet — once saved, ${scheduleNote}.`
+        }
+      />
 
       <div className="mt-6 flex items-center justify-between gap-3">
         <Link
