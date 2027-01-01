@@ -12,6 +12,8 @@ export type Devotional = {
   scripture_reference: string;
   scripture_text: string | null;
   body: string;
+  /** Nullable: rows written before the reflection column still load. */
+  reflection: string | null;
   prayer: string | null;
 };
 

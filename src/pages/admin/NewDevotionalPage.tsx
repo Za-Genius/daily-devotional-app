@@ -63,6 +63,7 @@ export default function NewDevotionalPage() {
     scripture_reference: "",
     scripture_text: "",
     body: "",
+    reflection: "",
     prayer: "",
   };
 

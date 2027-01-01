@@ -41,8 +41,9 @@ const inputClass =
 const textareaClass = `${inputClass} font-serif leading-7`;
 
 /**
- * The six devotional fields, shared by the single new/edit form and every
- * bulk entry card. Fully controlled: values and errors come from the
+ * The seven devotional fields in publication order — Title, Read, Key
+ * verse, Devotion, Reflect, Pray — shared by the single new/edit form and
+ * every bulk entry card. Fully controlled: values and errors come from the
  * parent, which decides when to validate. `idPrefix` keeps ids unique when
  * several cards render on one page.
  */
@@ -98,7 +99,7 @@ export default function DevotionalFields({
       </Field>
 
       <Field
-        label="Scripture reference"
+        label="Read"
         htmlFor={`${idPrefix}scripture_reference`}
         error={errors.scripture_reference}
       >
@@ -117,7 +118,7 @@ export default function DevotionalFields({
       </Field>
 
       <Field
-        label="Scripture text"
+        label="Key verse"
         htmlFor={`${idPrefix}scripture_text`}
         hint="Optional."
         error={errors.scripture_text}
@@ -132,7 +133,11 @@ export default function DevotionalFields({
         />
       </Field>
 
-      <Field label="Body" htmlFor={`${idPrefix}body`} error={errors.body}>
+      <Field
+        label="Devotion"
+        htmlFor={`${idPrefix}body`}
+        error={errors.body}
+      >
         <textarea
           id={`${idPrefix}body`}
           name={`${idPrefix}body`}
@@ -145,7 +150,23 @@ export default function DevotionalFields({
       </Field>
 
       <Field
-        label="Prayer"
+        label="Reflect"
+        htmlFor={`${idPrefix}reflection`}
+        error={errors.reflection}
+      >
+        <textarea
+          id={`${idPrefix}reflection`}
+          name={`${idPrefix}reflection`}
+          rows={4}
+          required
+          value={values.reflection}
+          onChange={(event) => onChange("reflection", event.target.value)}
+          className={textareaClass}
+        />
+      </Field>
+
+      <Field
+        label="Pray"
         htmlFor={`${idPrefix}prayer`}
         hint="Optional."
         error={errors.prayer}

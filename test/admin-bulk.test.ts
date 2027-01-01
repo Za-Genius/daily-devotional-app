@@ -20,6 +20,7 @@ function entry(overrides: Record<string, unknown> = {}) {
     scripture_reference: "John 1:1",
     scripture_text: "In the beginning...",
     body: "Bulk body.",
+    reflection: "Bulk reflection.",
     prayer: "Bulk prayer.",
     ...overrides,
   };
@@ -98,6 +99,33 @@ describe("POST /api/admin/devotionals/bulk", () => {
     expect(after).toEqual(before);
     expect(after).not.toContain("Will not be saved 1");
     expect(after).not.toContain("Will not be saved 3");
+  });
+
+  it("saves NOTHING when one entry omits the required reflection", async () => {
+    const before = await allTitles();
+
+    const entries = [
+      entry({ publish_date: "2027-08-01", title: "Reflect A" }),
+      // The bad apple: reflection missing entirely.
+      entry({ publish_date: "2027-08-02", title: "Reflect B", reflection: undefined }),
+      entry({ publish_date: "2027-08-03", title: "Reflect C" }),
+    ];
+
+    const { status, body } = await post(
+      "/api/admin/devotionals/bulk",
+      { entries },
+      authed(),
+    );
+
+    expect(status).toBe(400);
+    expect(body.error).toBe("Validation failed");
+    expect(body.entries).toEqual([
+      { index: 1, fields: { reflection: "Reflection is required" } },
+    ]);
+
+    // All-or-nothing held: none of the three was stored.
+    const after = await allTitles();
+    expect(after).toEqual(before);
   });
 
   it("saves NOTHING when one entry duplicates a date already in the database", async () => {

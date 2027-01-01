@@ -23,7 +23,9 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  * Coerce one stored entry to a well-formed DevotionalInput, field by
  * field. Drafts are written while the user is mid-typing, so entries are
  * often invalid — they must still survive a refresh, which is why this
- * never runs the Zod schema (that would discard partial work).
+ * never runs the Zod schema (that would discard partial work). Drafts
+ * saved before the reflection column existed simply lack that key and
+ * restore with reflection: "" (they load; only saving needs it filled in).
  */
 function sanitizeEntry(raw: unknown): DevotionalInput {
   const record = asRecord(raw) ?? {};
@@ -35,6 +37,7 @@ function sanitizeEntry(raw: unknown): DevotionalInput {
     scripture_reference: text("scripture_reference"),
     scripture_text: text("scripture_text"),
     body: text("body"),
+    reflection: text("reflection"),
     prayer: text("prayer"),
   };
 }

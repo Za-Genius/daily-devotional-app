@@ -108,6 +108,7 @@ export default function EditDevotionalPage() {
     scripture_reference: devotional.scripture_reference,
     scripture_text: devotional.scripture_text ?? "",
     body: devotional.body,
+    reflection: devotional.reflection ?? "",
     prayer: devotional.prayer ?? "",
   };
 

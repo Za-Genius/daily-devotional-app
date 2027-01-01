@@ -130,6 +130,7 @@ export default function PreviewPage() {
             scripture_reference: content.scripture_reference,
             scripture_text: content.scripture_text || null,
             body: content.body,
+            reflection: content.reflection || null,
             prayer: content.prayer || null,
           }}
           eyebrow="Preview"

@@ -10,6 +10,7 @@ const validEntry = {
   scripture_reference: "John 3:16",
   scripture_text: "For God so loved the world",
   body: "A body",
+  reflection: "A reflection",
   prayer: "A prayer",
 };
 
@@ -65,6 +66,27 @@ describe("devotionalSchema publish_date", () => {
         "Date must look like 2026-12-30",
       );
     }
+  });
+});
+
+describe("devotionalSchema reflection", () => {
+  it("requires reflection (API and all three forms share this schema)", () => {
+    const missing = devotionalSchema.safeParse({
+      ...validEntry,
+      reflection: undefined,
+    });
+    expect(missing.success).toBe(false);
+    if (!missing.success) {
+      expect(fieldErrorsFrom(missing.error).reflection).toBe(
+        "Reflection is required",
+      );
+    }
+
+    const blank = devotionalSchema.safeParse({
+      ...validEntry,
+      reflection: "   ",
+    });
+    expect(blank.success).toBe(false);
   });
 });
 

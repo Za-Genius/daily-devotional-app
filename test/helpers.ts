@@ -47,6 +47,7 @@ export async function seedDevotionals(
       scriptureReference: `Scripture for ${row.title}`,
       scriptureText: "For God so loved the world, that he gave his only Son.",
       body: `Body for ${row.title}.`,
+      reflection: `Reflection for ${row.title}.`,
       prayer: `Prayer for ${row.title}.`,
     })),
   );

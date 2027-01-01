@@ -28,6 +28,7 @@ const values = {
   scripture_reference: "John 1:1",
   scripture_text: "In the beginning",
   body: "A body",
+  reflection: "A reflection",
   prayer: "A prayer",
 };
 
@@ -111,8 +112,27 @@ describe("preview handoff (sessionStorage)", () => {
       scripture_reference: "",
       scripture_text: "",
       body: "",
+      reflection: "",
       prayer: "",
     });
+  });
+
+  it("loads a snapshot saved before reflection existed", () => {
+    const storage = fakeStorage({
+      [PREVIEW_KEY]: JSON.stringify({
+        values: {
+          publish_date: "2027-05-01",
+          title: "Old snapshot",
+          body: "A body",
+          prayer: "A prayer",
+        },
+        returnTo: "/admin/new",
+      }),
+    });
+
+    const loaded = loadPreview(storage);
+    expect(loaded?.values.title).toBe("Old snapshot");
+    expect(loaded?.values.reflection).toBe("");
   });
 });
 

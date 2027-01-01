@@ -57,6 +57,7 @@ function toRow(values: DevotionalInput) {
     scriptureReference: values.scripture_reference,
     scriptureText: values.scripture_text || null,
     body: values.body,
+    reflection: values.reflection || null,
     prayer: values.prayer || null,
   };
 }
@@ -134,6 +135,7 @@ adminDevotionalsApi.get("/:id", async (c) => {
       scripture_reference: row.scriptureReference,
       scripture_text: row.scriptureText,
       body: row.body,
+      reflection: row.reflection,
       prayer: row.prayer,
     },
   });
@@ -345,6 +347,7 @@ function publicShape(row: {
   scriptureReference: string;
   scriptureText: string | null;
   body: string;
+  reflection: string | null;
   prayer: string | null;
 }) {
   return {
@@ -354,6 +357,7 @@ function publicShape(row: {
     scripture_reference: row.scriptureReference,
     scripture_text: row.scriptureText,
     body: row.body,
+    reflection: row.reflection,
     prayer: row.prayer,
   };
 }

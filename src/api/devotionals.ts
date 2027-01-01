@@ -23,6 +23,7 @@ const devotionalColumns = {
   scripture_reference: devotionals.scriptureReference,
   scripture_text: devotionals.scriptureText,
   body: devotionals.body,
+  reflection: devotionals.reflection,
   prayer: devotionals.prayer,
 };
 

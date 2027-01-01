@@ -29,6 +29,7 @@ const sampleEntry = {
   scripture_reference: "John 1:1",
   scripture_text: "In the beginning",
   body: "A body",
+  reflection: "A reflection",
   prayer: "A prayer",
 };
 
@@ -66,6 +67,7 @@ describe("bulk draft (localStorage)", () => {
         scripture_reference: "",
         scripture_text: "",
         body: "",
+        reflection: "",
         prayer: "",
       },
     ]);
@@ -91,9 +93,31 @@ describe("bulk draft (localStorage)", () => {
         scripture_reference: "",
         scripture_text: "",
         body: "",
+        reflection: "",
         prayer: "",
       },
     ]);
+  });
+
+  it("loads a draft saved before reflection existed (old drafts keep working)", () => {
+    // Exactly what the previous version wrote: no reflection key at all.
+    const storage = fakeStorage({
+      [DRAFT_KEY]: JSON.stringify([
+        {
+          publish_date: "2027-01-01",
+          title: "Pre-reflection draft",
+          scripture_reference: "John 1:1",
+          scripture_text: "In the beginning",
+          body: "A body",
+          prayer: "A prayer",
+        },
+      ]),
+    });
+
+    const restored = loadDraft(storage);
+    expect(restored).toHaveLength(1);
+    expect(restored?.[0].title).toBe("Pre-reflection draft");
+    expect(restored?.[0].reflection).toBe(""); // restorable, not discardable
   });
 
   it("caps a restored draft at the submission limit", () => {

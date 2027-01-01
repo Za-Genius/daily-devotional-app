@@ -8,6 +8,7 @@ export const devotionals = sqliteTable("devotionals", {
   scriptureReference: text("scripture_reference").notNull(),
   scriptureText: text("scripture_text"),
   body: text("body").notNull(),
+  reflection: text("reflection"),
   prayer: text("prayer"),
   createdAt: text("created_at")
     .notNull()

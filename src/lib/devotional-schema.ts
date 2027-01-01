@@ -45,6 +45,12 @@ export const devotionalSchema = z.object({
     .min(1, "Scripture reference is required"),
   scripture_text: z.string().trim().optional(),
   body: z.string().trim().min(1, "Body is required"),
+  // `error` also covers the key being absent entirely, so a hand-written
+  // request without reflection gets the same message as a blank field.
+  reflection: z
+    .string({ error: "Reflection is required" })
+    .trim()
+    .min(1, "Reflection is required"),
   prayer: z.string().trim().optional(),
 });
 

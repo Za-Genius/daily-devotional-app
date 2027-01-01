@@ -27,6 +27,9 @@ describe("GET /api/devotionals/today", () => {
     expect(body.devotional.publish_date).toBe(dates.today);
     expect(body.devotional.title).toBe(TITLES.today);
     expect(body.devotional.body).toBe(`Body for ${TITLES.today}.`);
+    expect(body.devotional.reflection).toBe(
+      `Reflection for ${TITLES.today}.`,
+    );
   });
 
   it("never returns the future devotional", async () => {

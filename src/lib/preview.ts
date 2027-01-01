@@ -52,6 +52,7 @@ function sanitizeValues(raw: unknown): DevotionalInput {
     scripture_reference: text("scripture_reference"),
     scripture_text: text("scripture_text"),
     body: text("body"),
+    reflection: text("reflection"),
     prayer: text("prayer"),
   };
 }

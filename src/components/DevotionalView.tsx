@@ -55,10 +55,21 @@ export default function DevotionalView({
         {devotional.body}
       </div>
 
+      {devotional.reflection ? (
+        <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
+            Reflect
+          </h2>
+          <p className="mt-2 whitespace-pre-wrap font-serif text-lg leading-8 text-stone-700">
+            {devotional.reflection}
+          </p>
+        </section>
+      ) : null}
+
       {devotional.prayer ? (
         <section className="mt-8 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
-            Prayer
+            Pray
           </h2>
           <p className="mt-2 whitespace-pre-wrap font-serif text-lg leading-8 text-stone-700">
             {devotional.prayer}

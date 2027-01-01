@@ -23,6 +23,8 @@ Check current Cloudflare documentation before writing config or using Cloudflare
 4. Public endpoints must never return a future devotional, including its title, by any route.
 5. If today has no devotional, show the most recent past one, clearly labelled with its own date.
 6. Render devotional text as plain text that keeps line breaks (`white-space: pre-wrap`). Never use `dangerouslySetInnerHTML`.
+7. Required fields: `title`, `scripture_reference`, `body`, `reflection`. Optional: `scripture_text`, `prayer`. The API validates this with the shared Zod schema, and the new, edit and bulk forms use the same schema before submitting.
+8. Form labels, in order: title, Read (`scripture_reference`), Key verse (`scripture_text`), Devotion (`body`), Reflect (`reflection`), Pray (`prayer`). The public page renders the sections in that same order.
 
 ## Database
 ```sql
@@ -33,6 +35,7 @@ CREATE TABLE devotionals (
   scripture_reference TEXT NOT NULL,
   scripture_text TEXT,
   body TEXT NOT NULL,
+  reflection TEXT,
   prayer TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -83,7 +86,7 @@ A date already in use returns 409 and names the date.
 
 ## Bulk entry
 - Starts with one entry card. "Add another" appends a card with its date set to the previous card's date + 1.
-- Each card: date, title, scripture reference, scripture text, body, prayer, remove button.
+- Each card: date, title, Read, Key verse, Devotion, Reflect (required), Pray, remove button.
 - Maximum 31 entries per submission.
 - Flag duplicate dates before submitting. The server checks again, both within the batch and against the database.
 - All or nothing: insert with `db.batch()`. If any entry fails, save none and show which one failed and why.

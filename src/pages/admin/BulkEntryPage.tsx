@@ -42,6 +42,7 @@ function createCard(publishDate: string): Card {
       scripture_reference: "",
       scripture_text: "",
       body: "",
+      reflection: "",
       prayer: "",
     },
     errors: {},

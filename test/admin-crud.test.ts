@@ -77,6 +77,7 @@ describe("POST /api/admin/devotionals", () => {
         scripture_reference: "John 3:16",
         scripture_text: "For God so loved the world.",
         body: "A body written by the test.",
+        reflection: "A reflection written by the test.",
         prayer: "A prayer.",
       },
       authed(),
@@ -85,6 +86,9 @@ describe("POST /api/admin/devotionals", () => {
     expect(status).toBe(201);
     expect(body.devotional.publish_date).toBe("2027-01-15");
     expect(body.devotional.title).toBe("Created by test");
+    expect(body.devotional.reflection).toBe(
+      "A reflection written by the test.",
+    );
     createdId = body.devotional.id;
   });
 
@@ -96,6 +100,7 @@ describe("POST /api/admin/devotionals", () => {
         title: "Clashing title",
         scripture_reference: "Psalm 23",
         body: "Should never be stored.",
+        reflection: "Should never be stored.",
       },
       authed(),
     );
@@ -133,6 +138,8 @@ describe("POST /api/admin/devotionals", () => {
       "Scripture reference is required",
     );
     expect(body.fields.body).toBe("Body is required");
+    // reflection is required too, alongside the other required fields.
+    expect(body.fields.reflection).toBe("Reflection is required");
   });
 
   it("400s on an impossible calendar date (regex shape but no such day)", async () => {
@@ -145,6 +152,7 @@ describe("POST /api/admin/devotionals", () => {
         title: "February 31st",
         scripture_reference: "John 1:1",
         body: "A body.",
+        reflection: "A reflection.",
       },
       authed(),
     );
@@ -177,6 +185,7 @@ describe("GET/PUT/DELETE /api/admin/devotionals/:id", () => {
       title: "Created by test",
       scripture_reference: "John 3:16",
       body: "A body written by the test.",
+      reflection: "A reflection written by the test.",
       prayer: "A prayer.",
     });
   });
@@ -191,6 +200,7 @@ describe("GET/PUT/DELETE /api/admin/devotionals/:id", () => {
         scripture_reference: "John 3:16",
         scripture_text: "",
         body: "Updated body.",
+        reflection: "Updated reflection.",
         prayer: "",
       }),
     });
@@ -198,6 +208,7 @@ describe("GET/PUT/DELETE /api/admin/devotionals/:id", () => {
     expect(put.status).toBe(200);
     expect(put.body.devotional.title).toBe("Updated title");
     expect(put.body.devotional.publish_date).toBe("2027-01-16");
+    expect(put.body.devotional.reflection).toBe("Updated reflection.");
     expect(put.body.devotional.prayer).toBeNull(); // empty optional -> null
 
     const detail = await get(`/api/admin/devotionals/${createdId}`, {
@@ -215,6 +226,7 @@ describe("GET/PUT/DELETE /api/admin/devotionals/:id", () => {
         title: "Updated title",
         scripture_reference: "John 3:16",
         body: "Updated body.",
+        reflection: "Updated reflection.",
       }),
     });
 
