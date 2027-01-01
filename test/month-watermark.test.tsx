@@ -101,7 +101,7 @@ describe("devotional card integration", () => {
 
     const watermark = html.match(/<span[^>]*aria-hidden="true"[^>]*>/)?.[0] ?? "";
     expect(watermark).toContain("-z-10"); // behind the content
-    expect(watermark).toContain("bottom-0"); // anchored bottom-right
+    expect(watermark).toContain("top-0"); // anchored top-right
     // The digits themselves, straight from publish_date (January).
     expect(html).toMatch(
       /<span[^>]*aria-hidden="true"[^>]*>01<\/span>/,
