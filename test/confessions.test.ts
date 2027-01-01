@@ -75,14 +75,16 @@ describe("confessionsFor — 2027-12-26 shows all seven", () => {
 });
 
 describe("CONFESSIONS contents", () => {
-  it("holds seven distinct entries numbered 1 to 7, each with a body", () => {
+  it("holds seven distinct entries numbered 1 to 7, titles only", () => {
     expect(CONFESSIONS).toHaveLength(7);
     expect(new Set(CONFESSIONS).size).toBe(7);
 
     CONFESSIONS.forEach((text, index) => {
       expect(text.startsWith(`${index + 1}. `), text).toBe(true);
-      expect(text).toContain("\n"); // title line + body line
-      expect(text).toMatch(/\([^)]+\)$/); // ends with scripture references
+      // Title line only — the body text was deliberately dropped, as in
+      // the printed devotional.
+      expect(text).not.toContain("\n");
+      expect(text.endsWith(".")).toBe(true);
     });
   });
 });

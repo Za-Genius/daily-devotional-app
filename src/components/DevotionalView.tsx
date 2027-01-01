@@ -88,11 +88,10 @@ export default function DevotionalView({
             Confess
           </h2>
           {confessions.map((text, index) => {
-            // "<n>. <title>\n<body>" — the title line gets its own
-            // emphasis; everything stays plain text (core rule 6).
+            // "<n>. <title>" — only the title line is shown, as printed;
+            // everything stays plain text (core rule 6).
             const newline = text.indexOf("\n");
             const title = newline === -1 ? text : text.slice(0, newline);
-            const body = newline === -1 ? "" : text.slice(newline + 1);
             return (
               <div
                 key={text}
@@ -100,9 +99,6 @@ export default function DevotionalView({
               >
                 <p className="font-serif text-lg font-semibold leading-8 text-stone-800">
                   {title}
-                </p>
-                <p className="mt-1 whitespace-pre-wrap font-serif text-lg leading-8 text-stone-700">
-                  {body}
                 </p>
               </div>
             );
