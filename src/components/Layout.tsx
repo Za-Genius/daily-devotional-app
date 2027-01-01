@@ -50,7 +50,13 @@ export default function Layout() {
 
       <footer className="border-t border-stone-200 bg-white/80">
         <div className="mx-auto w-full max-w-2xl px-4 py-5 text-center text-xs text-stone-500">
-          A new devotional every day.
+          <p>A new devotional every day.</p>
+          <p className="mt-2">
+            Scripture quotations are taken from the Holy Bible, New
+            International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011
+            by Biblica, Inc.™ Used by permission. All rights reserved
+            worldwide.
+          </p>
         </div>
       </footer>
     </div>
