@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Class-driven dark mode: the light logo shows unless an ancestor (the
+   header) carries the "dark" class — never the OS preference, which
+   would put white artwork on this always-white header. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans:
     system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

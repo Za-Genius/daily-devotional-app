@@ -16,9 +16,22 @@ export default function Layout() {
           <NavLink
             to="/"
             end
-            className="text-base font-semibold tracking-tight text-stone-900"
+            className="flex min-w-0 shrink items-center"
           >
-            Daily Devotional
+            {/* Dark artwork for the white header; adding class "dark" to
+                the header (or any ancestor) switches to the light
+                artwork for a dark background. Both carry the alt text so
+                the link is always named; display:none hides the other. */}
+            <img
+              src="/logo-ifl-dark.svg"
+              alt="Insights for Living"
+              className="block h-10 w-auto max-w-full object-contain dark:hidden"
+            />
+            <img
+              src="/logo-ifl-light.svg"
+              alt="Insights for Living"
+              className="hidden h-10 w-auto max-w-full object-contain dark:block"
+            />
           </NavLink>
           <nav aria-label="Main" className="flex gap-1">
             <NavLink to="/" end className={navLinkClass}>
