@@ -1,6 +1,9 @@
+import { useEffect } from "react";
 import type { Devotional } from "../lib/api-types";
 import { confessionsFor } from "../lib/confessions";
+import { PARTNER } from "../lib/partner";
 import MonthWatermark from "./MonthWatermark";
+import { usePartner } from "../lib/partner-context";
 
 /** A devotional's content — id excluded so unsaved previews can render
  * through the very same markup the public pages use. */
@@ -15,6 +18,7 @@ export default function DevotionalView({
   eyebrow,
   dateLabel,
   note,
+  isToday = false,
 }: {
   devotional: DevotionalContent;
   /** Short label: "Today", "Most recent devotional", "Devotional". */
@@ -23,10 +27,27 @@ export default function DevotionalView({
   dateLabel: string;
   /** Optional clarifying line, used for the fallback case. */
   note?: string;
+  /** True when this IS the server's devotional for today — it decides
+   *  whether the partner modal offers to share "today's" devotional or
+   *  "this" one. Defaults to false, never the visitor's clock. */
+  isToday?: boolean;
 }) {
   // The confession follows the devotional's OWN publish_date weekday —
   // never the visitor's clock — so the same entry renders everywhere.
   const confessions = confessionsFor(devotional.publish_date);
+
+  const { enabled, openPartner, registerShare } = usePartner();
+
+  // Tell the shared partner modal which devotional is on screen, so the
+  // header's Partner button can share it too; dropped on unmount.
+  useEffect(() => {
+    registerShare({
+      title: devotional.title,
+      date: devotional.publish_date,
+      isToday,
+    });
+    return () => registerShare(null);
+  }, [registerShare, devotional.title, devotional.publish_date, isToday]);
 
   return (
     // The devotional card: white like the printed page. `isolate` +
@@ -111,6 +132,27 @@ export default function DevotionalView({
             );
           })}
         </section>
+      ) : null}
+
+      {/* The Partner block closes the card. `relative` plus the
+          watermark's negative z-index keep it above the month number,
+          and `enabled` is false on admin pages (preview included), so
+          neither trigger ever shows there. */}
+      {enabled ? (
+        <div className="relative mt-8 rounded-2xl border border-stone-200 bg-[#f2c230]/10 p-5">
+          <p className="text-base font-medium text-[#14243b]">
+            {PARTNER.blockLine}
+          </p>
+          <button
+            type="button"
+            onClick={(event) => openPartner(event.currentTarget)}
+            aria-haspopup="dialog"
+            aria-controls="partner-dialog"
+            className="mt-4 w-full rounded-xl bg-[#f2c230] px-5 py-3 font-semibold text-[#14243b] transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14243b]"
+          >
+            {PARTNER.blockButton}
+          </button>
+        </div>
       ) : null}
     </article>
   );

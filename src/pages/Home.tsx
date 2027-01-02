@@ -51,6 +51,7 @@ export default function Home() {
         devotional={shown}
         eyebrow={is_today ? "Today" : "Most recent devotional"}
         dateLabel={formatDate(shown.publish_date)}
+        isToday={is_today}
         note={
           is_today
             ? undefined

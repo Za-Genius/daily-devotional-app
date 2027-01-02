@@ -7,7 +7,7 @@ import {
   LoadingState,
   NoticeState,
 } from "../components/states";
-import { ApiError, fetchAround, fetchDevotional } from "../lib/api";
+import { ApiError, fetchAround, fetchDevotional, fetchToday } from "../lib/api";
 import { formatDate } from "../lib/format";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,6 +25,17 @@ export default function DevotionalPage() {
   const aroundQuery = useQuery({
     queryKey: ["around", date],
     queryFn: () => fetchAround(date!),
+    enabled: valid && devotionalQuery.isSuccess,
+  });
+
+  // The SERVER's current date (APP_TIMEZONE) — used only to decide
+  // whether the devotional on screen is today's, which words the
+  // partner modal's share button. The visitor's clock is never used.
+  // Cached after Home, so this is usually free; a failure just means
+  // the button reads "Share this devotional".
+  const todayQuery = useQuery({
+    queryKey: ["today"],
+    queryFn: fetchToday,
     enabled: valid && devotionalQuery.isSuccess,
   });
 
@@ -88,6 +99,7 @@ export default function DevotionalPage() {
         devotional={devotional}
         eyebrow="Devotional"
         dateLabel={formatDate(devotional.publish_date)}
+        isToday={todayQuery.data?.today === devotional.publish_date}
       />
 
       <p className="mt-8 text-sm">
