@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
+import AboutPage from './pages/AboutPage'
 import ArchivePage from './pages/ArchivePage'
 import DevotionalPage from './pages/DevotionalPage'
 import Home from './pages/Home'
@@ -12,13 +13,16 @@ import LoginPage from './pages/admin/LoginPage'
 import NewDevotionalPage from './pages/admin/NewDevotionalPage'
 import PreviewPage from './pages/admin/PreviewPage'
 
-export const router = createBrowserRouter([
+// Exported so tests can build a memory router from the very same
+// table the browser router uses — the wiring is then under test too.
+export const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/devotional/:date', element: <DevotionalPage /> },
       { path: '/archive', element: <ArchivePage /> },
+      { path: '/about', element: <AboutPage /> },
       { path: '/admin/login', element: <LoginPage /> },
       {
         path: '/admin',
@@ -34,4 +38,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(routes)

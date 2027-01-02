@@ -33,9 +33,7 @@ describe("partner constants — the supplied wording, word for word", () => {
     expect(PARTNER.heading).toBe("Partner With Us");
     expect(PARTNER.blockButton).toBe("Partner With Us");
     expect(PARTNER.headerButton).toBe("Partner");
-    expect(PARTNER.blockLine).toBe(
-      "Help keep Insights for Living free for everyone.",
-    );
+    expect(PARTNER.blockLine).toBe("Support Insights for Living.");
     expect(PARTNER.intro).toBe(
       "Insights for Living is shared freely so that every member, family and friend can grow in God's Word every day. Your partnership helps us print copies for those without smartphones, reach visitors, hospitals and outreach centres, and keep the devotional coming every month of 2027.",
     );
