@@ -11,7 +11,7 @@ export const PARTNER = {
   /** Header trigger, at the right of the public header. */
   headerButton: "Partner",
   /** The single line above the button in the devotional block. */
-  blockLine: "Help keep Insights for Living free for everyone.",
+  blockLine: "Support Insights for Living.",
   /** Button inside the devotional block (also the modal's heading). */
   blockButton: "Partner With Us",
   heading: "Partner With Us",
